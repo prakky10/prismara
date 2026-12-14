@@ -11,6 +11,13 @@ Thumbs.db
 *.log
 npm-debug.log*
 
+# Environment files and local secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
 # Local-only archive of old build/orchestration notes
 _archive/
 .commandcode/
