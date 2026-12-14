@@ -5,7 +5,7 @@ This is a proposed community roadmap, not a commitment to specific release dates
 ## Public release foundation
 
 - Publish a playable static build, with a verified link in the README.
-- Automate tests, type checking, lint and production builds.
+- Verify the new CI workflow for tests, type checking, lint, world audit and production builds; resolve any failing checks.
 - Review dependency advisories, license notices and repository history for sensitive data.
 - Record a browser smoke-test checklist and verify a complete campaign playthrough.
 - Establish a documented release and changelog process.

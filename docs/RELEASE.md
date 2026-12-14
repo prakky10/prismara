@@ -20,7 +20,7 @@ Inspect audit findings. In a WebGL-capable browser, verify title -> new game -> 
 
 ## Static hosting / GitHub Pages
 
-Vite uses a relative base and builds to dist/. For GitHub Pages, a maintainer can select **Settings -> Pages -> Build and deployment -> Source -> GitHub Actions**, then use an Actions workflow that builds with npm ci and npm run build, uploads dist with actions/upload-pages-artifact, and deploys using actions/deploy-pages. The deployment job needs pages: write and id-token: write permissions. Do not publish a play link until the deployment succeeds and the URL is tested.
+Vite uses a relative base and builds to dist/. For GitHub Pages, a maintainer can select **Settings -> Pages -> Build and deployment -> Source -> GitHub Actions**, then open [Deploy game to GitHub Pages](https://github.com/prakky10/prismara/actions/workflows/pages.yml) and select Run workflow on main. The included workflow builds, tests, uploads dist and deploys the artifact with the required permissions. This is a manual deployment; pushes alone do not publish the game. Do not publish a play link until the deployment succeeds and the URL is tested.
 
 Other static hosts can serve dist/ over HTTPS. Browser saves are scoped to the site's origin and are not transferred from local development to the hosted game.
 

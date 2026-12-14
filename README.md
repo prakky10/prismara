@@ -7,6 +7,7 @@
 
 Explore an original 3D island region, befriend extraordinary creatures, and uncover the mystery of the last lighthouse.
 
+[![CI](https://github.com/prakky10/prismara/actions/workflows/ci.yml/badge.svg)](https://github.com/prakky10/prismara/actions/workflows/ci.yml)
 [![MIT License](https://img.shields.io/badge/license-MIT-7fffe5?style=flat-square)](LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Phaser 3](https://img.shields.io/badge/Phaser-3-8e5cff?style=flat-square)](https://phaser.io/)
