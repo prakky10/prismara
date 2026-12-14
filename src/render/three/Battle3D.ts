@@ -202,15 +202,18 @@ export class Battle3D {
   }
 
   private buildLights(look: BiomeLook): void {
-    const hemi = new THREE.HemisphereLight(look.hemiSky, look.hemiGround, 0.85);
+    const hemi = new THREE.HemisphereLight(look.hemiSky, look.hemiGround, 0.82);
     this.world.add(hemi);
-    const ambient = new THREE.AmbientLight(0xffffff, 0.22);
+    const ambient = new THREE.AmbientLight(0xffffff, 0.18);
     this.world.add(ambient);
 
     const sun = new THREE.DirectionalLight(look.sun, 2.4);
     sun.position.set(-6, 13, 9);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024);
+    const shadowSize = this.reduced ? 1024 : 2048;
+    sun.shadow.mapSize.set(shadowSize, shadowSize);
+    sun.shadow.normalBias = 0.025;
+    sun.shadow.radius = 3;
     sun.shadow.bias = -0.0006;
     const shadowCamera = sun.shadow.camera;
     shadowCamera.left = -13;
@@ -224,6 +227,14 @@ export class Battle3D {
     this.world.add(sun);
     this.world.add(sun.target);
     this.disposables.push(sun.shadow);
+    if (!this.reduced) {
+      // Cool backlight separates the combatants from the arena; no extra shadow pass.
+      const rim = new THREE.DirectionalLight(look.hemiSky, 0.78);
+      rim.position.set(6, 5, -9);
+      const fill = new THREE.DirectionalLight(0xb8d6ff, 0.32);
+      fill.position.set(8, 4, 10);
+      this.world.add(rim, fill);
+    }
   }
 
   private cleanup(): void {

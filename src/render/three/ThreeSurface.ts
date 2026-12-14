@@ -8,10 +8,10 @@ import {
   type Scene,
 } from 'three';
 import type Phaser from 'phaser';
+import { renderScale } from './renderQuality';
 
 const VIEW_W = 960;
 const VIEW_H = 540;
-const MAX_DPR = 1.5;
 const MAX_STEP = 0.05;
 
 type SurfaceEntry = {
@@ -64,6 +64,7 @@ export function getThreeRenderer(): WebGLRenderer {
   try {
     created = new WebGLRenderer({
       antialias: true,
+      powerPreference: 'high-performance',
       alpha: false,
       preserveDrawingBuffer: true,
       // Characters mark the stencil so their silhouettes show through walls and trees.
@@ -85,7 +86,7 @@ export function getThreeRenderer(): WebGLRenderer {
   created.shadowMap.type = PCFShadowMap;
   created.autoClear = true;
   created.setClearColor(0x000000, 1);
-  const dpr = Math.min(globalThis.devicePixelRatio || 1, MAX_DPR);
+  const dpr = renderScale(VIEW_W, globalThis.devicePixelRatio || 1, false);
   created.setPixelRatio(dpr);
   created.setSize(VIEW_W, VIEW_H, false);
   appliedDpr = dpr;
@@ -113,7 +114,7 @@ function syncCanvas(game: Phaser.Game): void {
   if (el.style.top !== top) el.style.top = top;
   if (el.style.width !== width) el.style.width = width;
   if (el.style.height !== height) el.style.height = height;
-  const dpr = Math.min(globalThis.devicePixelRatio || 1, MAX_DPR);
+  const dpr = renderScale(rect.width, globalThis.devicePixelRatio || 1, game.registry.get('reducedEffects') === true);
   gl.getSize(sizeScratch);
   if (dpr !== appliedDpr || sizeScratch.x !== VIEW_W || sizeScratch.y !== VIEW_H) {
     gl.setPixelRatio(dpr);

@@ -126,6 +126,22 @@ export function glowTexture(): THREE.DataTexture {
   });
 }
 
+/** Seamless tangent-space normal map made from periodic waves. */
+export function waterNormalTexture(): THREE.DataTexture {
+  const size = 128;
+  const tau = Math.PI * 2;
+  const t = make(size, (x, y) => {
+    const u = x / size * tau;
+    const v = y / size * tau;
+    const dx = 0.25 * Math.cos(3 * u + 2 * v) + 0.16 * Math.cos(7 * u - 3 * v) + 0.08 * Math.cos(11 * u + 5 * v);
+    const dy = 0.23 * Math.cos(3 * u + 2 * v) - 0.12 * Math.cos(7 * u - 3 * v) + 0.1 * Math.cos(2 * u + 9 * v);
+    const nz = 1 / Math.hypot(dx, dy, 1);
+    return [0.5 - dx * nz * 0.5, 0.5 - dy * nz * 0.5, 0.5 + nz * 0.5, 1];
+  });
+  t.colorSpace = THREE.NoColorSpace;
+  return t;
+}
+
 /** Tileable ripple pattern: bright thin lines on a mid-blue base (also used as emissive map). */
 export function rippleTexture(): THREE.DataTexture {
   const size = 128;

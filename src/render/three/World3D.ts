@@ -3,6 +3,7 @@ import type { Biome } from '../tiles/TilePainter';
 import type { MapDef } from '../../world/maps';
 import { applyCutaway, projectBox, rectCoversPlayer, type CutawayUniforms, type NdcRect } from './occlusion';
 import { createWorldTerrain, type TerrainBuilding } from './WorldTerrain';
+import { createAtmosphere, type Atmosphere } from './Atmosphere';
 import { animateRig, buildActor, disposeRig, type Rig } from './world/Actors';
 
 export interface WorldActor {
@@ -35,8 +36,8 @@ interface Mood {
 }
 
 const DAY: Mood = {
-  sky: 0xbfe0f5, fogNear: 17, fogFar: 40, sun: 0xffe2b4, sunI: 2.3,
-  fill: 0x9bb8ff, fillI: 0.4, hemiSky: 0xd6ebff, hemiGround: 0x6f8452, hemiI: 0.62, ambient: 0.12, torch: false,
+  sky: 0xbfe0f5, fogNear: 17, fogFar: 40, sun: 0xffe2b4, sunI: 2.4,
+  fill: 0xaac8ff, fillI: 0.52, hemiSky: 0xd6ebff, hemiGround: 0x6f8452, hemiI: 0.65, ambient: 0.10, torch: false,
 };
 
 function moodFor(biome: Biome, indoor: boolean): Mood {
@@ -60,6 +61,7 @@ export class World3D {
   private readonly reduced: boolean;
   private readonly actors = new Map<string, Rig>();
   private readonly terrain: ReturnType<typeof createWorldTerrain>;
+  private readonly atmosphere?: Atmosphere;
   private readonly sun: THREE.DirectionalLight;
   private readonly fill: THREE.DirectionalLight;
   private readonly torch?: THREE.PointLight;
@@ -96,7 +98,7 @@ export class World3D {
     this.sun.shadow.mapSize.set(mapSize, mapSize);
     this.sun.shadow.bias = -0.0006;
     this.sun.shadow.normalBias = 0.035;
-    this.sun.shadow.radius = 2.5;
+    this.sun.shadow.radius = 3;
     const shadow = this.sun.shadow.camera as THREE.OrthographicCamera;
     shadow.left = -17;
     shadow.right = 17;
@@ -113,6 +115,10 @@ export class World3D {
     }
     this.terrain = createWorldTerrain(map, reducedEffects);
     this.scene.add(this.terrain.root);
+    if (!reducedEffects && !map.indoor) {
+      this.atmosphere = createAtmosphere(map.biome);
+      this.scene.add(this.atmosphere.points);
+    }
     this.buildings = this.terrain.buildings;
     this.terrain.root.updateMatrixWorld(true);
     for (const b of this.buildings) {
@@ -184,6 +190,7 @@ export class World3D {
     this.terrain.root.updateMatrixWorld(true);
     this.updateOcclusion(tx, tz);
     this.terrain.update(seconds);
+    this.atmosphere?.update(tx, tz, seconds);
     const sx = Math.round(tx * 2) / 2;
     const sz = Math.round(tz * 2) / 2;
     this.sun.position.set(sx - 7, 15, sz + 9);
@@ -250,6 +257,7 @@ export class World3D {
     this.disposed = true;
     for (const rig of this.actors.values()) disposeRig(rig);
     this.actors.clear();
+    this.atmosphere?.dispose();
     this.terrain.dispose();
     this.sun.shadow.dispose();
     this.fill.dispose();
