@@ -136,14 +136,17 @@ function frame(root: Object3D, camera: OrthographicCamera): Vector3 {
 }
 
 function addLights(scene: Scene, aim: Vector3): void {
-  const hemi = new HemisphereLight(0xfff4e4, 0x6d84a6, 1);
-  const key = new DirectionalLight(0xffc98a, 2.6);
+  const hemi = new HemisphereLight(0xfff4e4, 0x6d84a6, 0.9);
+  const key = new DirectionalLight(0xffe0b3, 2.5);
   key.position.set(aim.x + 2.4, aim.y + 3.8, aim.z + 2.6);
   key.target.position.copy(aim);
   const rim = new DirectionalLight(0x9ec9ff, 1.55);
   rim.position.set(aim.x - 3.2, aim.y + 2.1, aim.z - 2.7);
   rim.target.position.copy(aim);
-  scene.add(hemi, key, rim, key.target, rim.target);
+  const fill = new DirectionalLight(0xc8e0ff, 0.45);
+  fill.position.set(aim.x - 2.6, aim.y + 1.4, aim.z + 3.2);
+  fill.target.position.copy(aim);
+  scene.add(hemi, key, rim, fill, key.target, rim.target, fill.target);
 }
 
 function targetToCanvas(renderer: WebGLRenderer, target: WebGLRenderTarget): HTMLCanvasElement {

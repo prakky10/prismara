@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { tileNameFor, type MapDef } from '../../world/maps';
 import { fbm, hash2, smoothstep } from './world/Noise';
 import { Mesher } from './world/Mesher';
-import { grainTexture, plankTexture, rippleTexture, shingleTexture } from './world/Textures';
+import { grainTexture, plankTexture, rippleTexture, shingleTexture, waterNormalTexture } from './world/Textures';
 import { buildInterior, interiorTheme } from './world/Interiors';
 
 /** One authored building: meshes that can be ray-tested and materials that fade as a unit. */
@@ -279,7 +279,9 @@ export function createWorldTerrain(map: MapDef, reducedEffects = false): WorldTe
   groundG.computeVertexNormals();
   groundG.computeBoundingSphere();
   const plank = indoor && !theme?.checker ? tex(plankTexture()) : null;
-  const groundM = mat({ vertexColors: true, map: plank ?? grain, roughness: 0.95 });
+  const groundM = mat({ vertexColors: true, map: plank ?? grain, roughness: 0.91,
+    ...(!reducedEffects ? { bumpMap: plank ?? grain, bumpScale: indoor ? 0.028 : 0.045 } : {}),
+  });
   const ground = new THREE.Mesh(groundG, groundM);
   ground.receiveShadow = true;
   root.add(ground);
@@ -289,9 +291,12 @@ export function createWorldTerrain(map: MapDef, reducedEffects = false): WorldTe
   const rippleB = tex(ripple.clone());
   rippleB.needsUpdate = true;
   rippleB.repeat.set(0.7, 0.7);
+  const waterNormal = !reducedEffects && kindGrid.includes(K.Water) ? tex(waterNormalTexture()) : null;
+  waterNormal?.repeat.set(2.1, 2.1);
   const waterM = mat({
-    color: 0x4a9be0, roughness: 0.1, metalness: 0.05, transparent: true, opacity: 0.8, depthWrite: false,
-    map: ripple, emissive: 0x2a6fb0, emissiveMap: rippleB, emissiveIntensity: 0.45,
+    color: 0x399acb, roughness: 0.22, metalness: 0.08, transparent: true, opacity: 0.77, depthWrite: false,
+    map: ripple, emissive: 0x226c9c, emissiveMap: rippleB, emissiveIntensity: 0.35,
+    ...(waterNormal ? { normalMap: waterNormal, normalScale: new THREE.Vector2(0.65, 0.65) } : {}),
   });
   const lavaM = mat({
     color: 0xff5a1c, roughness: 0.5, map: ripple, emissive: 0xff4a10, emissiveMap: rippleB, emissiveIntensity: 1.0,
@@ -443,7 +448,9 @@ export function createWorldTerrain(map: MapDef, reducedEffects = false): WorldTe
       R.box(wpos.x, top + 0.04, wpos.z, 0.46, 0.09, 0.46, 0x7a4a3c);
       smoke.push({ x: wpos.x, y: top + 0.1, z: wpos.z, seed: smoke.length * 0.37 });
     }
-    const bodyM = mat({ vertexColors: true, map: grain, roughness: 0.88 });
+    const bodyM = mat({ vertexColors: true, map: grain, roughness: 0.88,
+      ...(!reducedEffects ? { bumpMap: grain, bumpScale: 0.025 } : {}),
+    });
     const glowMesh = mat({ vertexColors: true, roughness: 0.25, emissive: 0xffc56a, emissiveIntensity: 0.55 });
     const roofM = mat({ vertexColors: true, map: tex(shingleTexture()), roughness: 0.6 });
     const meshes: THREE.Mesh[] = [];
@@ -697,7 +704,8 @@ export function createWorldTerrain(map: MapDef, reducedEffects = false): WorldTe
       if (reducedEffects || dead) return;
       ripple.offset.set(seconds * 0.02, seconds * 0.013);
       rippleB.offset.set(-seconds * 0.015, seconds * 0.017);
-      waterM.emissiveIntensity = 0.42 + Math.sin(seconds * 1.4) * 0.1;
+      waterNormal?.offset.set((seconds * 0.035) % 1, (-seconds * 0.024) % 1);
+      waterM.emissiveIntensity = 0.35 + Math.sin(seconds * 1.4) * 0.07;
       lavaM.emissiveIntensity = 0.9 + Math.sin(seconds * 2.1) * 0.2;
       cryM.emissiveIntensity = 0.4 + Math.sin(seconds * 1.7) * 0.15;
       magM.emissiveIntensity = 0.7 + Math.sin(seconds * 3) * 0.25;
